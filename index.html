@@ -16,7 +16,13 @@ input,select{font:inherit;padding:14px;border-radius:14px;border:0;width:100%;ma
 table{width:100%;border-collapse:collapse;font-size:22px}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.2)}
 #qr{background:#fff;padding:10px;border-radius:16px;width:190px;height:190px}
 #musicBtn{position:fixed;right:16px;bottom:16px;z-index:50;border-radius:999px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#songBox{position:fixed;left:16px;bottom:16px;z-index:50;background:rgba(10,4,32,.92);border:2px solid #facc15;border-radius:18px;padding:10px;display:none;max-width:min(92vw,460px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#songBox iframe{width:min(84vw,420px);aspect-ratio:16/9;border:0;border-radius:12px;display:block}
+#songTitle{font-weight:800;margin:2px 4px 8px;font-size:18px}
 </style></head><body><div class="wrap" id="app"></div><button id="musicBtn" onclick="toggleMusic()">🎵 Music: Off</button>
+<div id="songBox"><div id="songTitle"></div><div id="songFrame"></div>
+<button onclick="playSongNow()" style="padding:10px 16px">▶ Song play cheyyandi</button>
+<button class="alt" onclick="stopSong(true)" style="padding:10px 16px">✕ Close</button></div>
 <script>
 const QUESTIONS=[
   // ---- Picture guessing (tough emoji scenes) ----
@@ -65,6 +71,25 @@ const QUESTIONS=[
   { id: "t13", category: "trivia", clue: "⚔️ 💃", prompt: "Who played the princess Mithravinda in Magadheera?", options: ["Kajal Aggarwal", "Tamannaah", "Anushka Shetty", "Samantha"], answer: 0 },
   { id: "t14", category: "trivia", clue: "🎓 🎬", prompt: "Who directed Happy Days?", options: ["Indraganti", "Sekhar Kammula", "Krish", "Deva Katta"], answer: 1 },
 ];
+// Official-label YouTube videos, verified 2026-12-28. Played via YouTube embed on reveal.
+const SONGS={
+ m1:{movie:'Mayabazar',song:'Lahiri Lahiri Lahirilo',yt:'cKBuUJDJ-tE'},
+ m2:{movie:'Pathala Bhairavi',song:'Prema Kosamai Valalo',yt:'OOpO-tLmQ1E'},
+ m3:{movie:'Shankarabharanam',song:'Brochevarevarura',yt:'RIB4Wu9v_gY'},
+ m4:{movie:'Sagara Sangamam',song:'Balakanakamaya',yt:'1mSK9AaVGxg'},
+ m5:{movie:'Geethanjali',song:'Jallanta Kavvinta',yt:'BUTCYqQK450'},
+ m6:{movie:'Shiva',song:'Botany Patamundi',yt:'g6LKzxOhTqQ'},
+ m7:{movie:'Kshana Kshanam',song:'Andanantha Ettha',yt:'K9yw5wx7OwI'},
+ m8:{movie:'Athadu',song:'Netho Cheppana',yt:'kQdVJUt8BzM'},
+ m9:{movie:'Pokiri',song:'Dole Dole',yt:'RdgWPHu9ZJo'},
+ m10:{movie:'Khaleja',song:'Sada Siva',yt:'agKleodoCyM'},
+ m11:{movie:'Manam',song:'Kanulanu Thaake',yt:'30Bjg_7KuoE'},
+ m12:{movie:'Srimanthudu',song:'Rama Rama',yt:'WQmUtj4rsLw'},
+ m13:{movie:'Gundamma Katha',song:'Lechindi Nidra Lechindi',yt:'UjAKAK9fdqc'},
+ m14:{movie:'Anthahpuram',song:'Asalem Gurthukuradhu',yt:'i6yo5gvSrTw'},
+ t1:{movie:'Shiva',song:'Botany Patamundi',yt:'g6LKzxOhTqQ'},
+ t2:{movie:'Mayabazar',song:'Lahiri Lahiri Lahirilo',yt:'cKBuUJDJ-tE'}
+};
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -111,26 +136,27 @@ function publicState(){
  return {code:host.code,title:host.title,hostName:host.hostName,phase:host.phase,mode:host.mode,q:host.q,total:host.deck.length,startedAt:host.startedAt,
  players:Object.values(host.players).sort((a,b)=>b.score-a.score).map(p=>({...p,answered:p.id in host.answers})),
  answered:Object.keys(host.answers).length,
- question:q&&host.phase!=='lobby'?{clue:q.clue,prompt:q.prompt,options:q.options,correct:host.phase==='question'?null:q.correct}:null};
+ question:q&&host.phase!=='lobby'?{clue:q.clue,prompt:q.prompt,options:q.options,correct:host.phase==='question'?null:q.correct,song:host.phase==='reveal'?q.song:null}:null};
 }
 function broadcast(){const s=publicState();Object.values(conns).forEach(c=>{try{c.send({type:'state',state:s})}catch(e){}})}
 function startGame(){
  let pool=QUESTIONS.filter(q=>host.mode==='mix'||q.category===host.mode);
  host.deck=shuffle(pool).slice(0,Math.min(host.count,pool.length)).map(q=>{
    const order=shuffle(q.options.map((_,i)=>i));
-   return {...q,options:order.map(i=>q.options[i]),correct:order.indexOf(q.answer)};
+   return {...q,options:order.map(i=>q.options[i]),correct:order.indexOf(q.answer),song:SONGS[q.id]||null};
  });
  Object.values(host.players).forEach(p=>{p.score=0;p.correct=0});
  host.q=0;nextQ(true);
 }
 function nextQ(first){
+ stopSong(true);
  if(!first)host.q++;
  if(host.q>=host.deck.length){host.phase='finished';broadcast();renderHost();return}
  host.phase='question';host.answers={};host.startedAt=Date.now();broadcast();renderHost();
  clearTimeout(window._t);window._t=setTimeout(reveal,20500);
 }
-function reveal(){if(host.phase!=='question')return;clearTimeout(window._t);host.phase='reveal';broadcast();renderHost()}
-function lobby(){host.phase='lobby';host.deck=[];broadcast();renderHost()}
+function reveal(){if(host.phase!=='question')return;clearTimeout(window._t);host.phase='reveal';broadcast();renderHost();playRevealSong(host.deck[host.q])}
+function lobby(){stopSong(true);host.phase='lobby';host.deck=[];broadcast();renderHost()}
 function renderHost(){
  const s=publicState(),joinUrl=location.origin+location.pathname+'?code='+host.code;
  let body='';
@@ -186,49 +212,116 @@ function renderPlayer(){
   const q=s.question;
   body=`<div class="row"><span class="big">${s.q+1}/${s.total}</span><span class="big" id="timer"></span></div><div class="clue">${esc(q.clue)}</div><h2>${esc(q.prompt)}</h2>
   ${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':(s.phase==='reveal'&&myChoice===i?'wrong':'')}" ${myChoice!==null||s.phase!=='question'?'disabled':''} onclick="answer(${i})">${'ABCD'[i]}. ${esc(o)}${myChoice===i?' ✓':''}</button>`).join('')}
-  ${myChoice!==null&&s.phase==='question'?'<p class="big">Answer locked 🔒</p>':''}<div class="card">${board(s)}</div>`;
+  ${myChoice!==null&&s.phase==='question'?'<p class="big">Answer locked 🔒</p>':''}${s.phase==='reveal'&&q.song?`<p class="big">🎵 ${esc(q.song.song)} — ${esc(q.song.movie)}</p><p><a href="https://www.youtube.com/watch?v=${q.song.yt}" target="_blank" rel="noopener" style="color:#facc15;font-weight:800">▶ YouTube lo song vinnandi</a></p>`:''}<div class="card">${board(s)}</div>`;
  }
  app.innerHTML=`<h1 style="font-size:40px">${esc(s.title)}</h1>${body}`;tick(s);
 }
-// ---- Background party music: generated live with WebAudio (no copyrighted songs) ----
-let actx=null,master=null,musicOn=false,musicTimer=null,step=0;
-const CHORDS=[[220,261.63,329.63],[174.61,220,261.63],[130.81,164.81,196],[196,246.94,293.66]]; // Am F C G
-function note(freq,time,dur,type,vol){
+// ---- Telugu-style background music, generated live with WebAudio ----
+// No copyrighted cinema songs are embedded. This is an original instrumental
+// in a Telugu film-song feel: tanpura drone, Mohanam-raga melody, mridangam-
+// style beat and kanjira shaker. Real movie songs play via YouTube embed below.
+let actx=null,master=null,musicOn=false,userMusicOff=false,songPlaying=false;
+let schedTimer=null,step=0,nextNoteTime=0,noiseBuf=null;
+const BPM=126, SPB=60/BPM/2;                 // eighth notes
+const SA=293.66;                             // D4, tonic
+const RAGA=[1,9/8,5/4,3/2,5/3,2,15/8,5/2];  // Mohanam: Sa Ri Ga Pa Dha Sa' Ri' Ga'
+const MELODY=[4,3,2,1,2,3,4,-1,5,4,3,2,3,1,0,-1,4,3,2,3,4,5,6,5,4,3,2,1,2,0,-1,-1];
+function ensureCtx(){
+  if(actx)return true;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return false;
+  actx=new AC();
+  const comp=actx.createDynamicsCompressor();
+  comp.threshold.value=-14;comp.ratio.value=6;comp.connect(actx.destination);
+  master=actx.createGain();master.gain.value=0.95;master.connect(comp);
+  noiseBuf=actx.createBuffer(1,actx.sampleRate*0.5,actx.sampleRate);
+  const d=noiseBuf.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return true;
+}
+function unlockAudio(){ // iOS/Safari: play a silent buffer inside the tap handler
+  if(!actx)return;
+  try{const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();
+  src.buffer=b;src.connect(actx.destination);src.start(0);}catch(e){}
+}
+function tone(freq,time,dur,type,vol,slideTo){
   const o=actx.createOscillator(),g=actx.createGain();
-  o.type=type;o.frequency.value=freq;
-  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+0.02);
+  o.type=type;o.frequency.setValueAtTime(freq,time);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,time+dur);
+  g.gain.setValueAtTime(0.0001,time);
+  g.gain.exponentialRampToValueAtTime(vol,time+0.025);
   g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
   o.connect(g);g.connect(master);o.start(time);o.stop(time+dur+0.05);
 }
-function kick(time){
-  const o=actx.createOscillator(),g=actx.createGain();
-  o.type='sine';o.frequency.setValueAtTime(140,time);
-  o.frequency.exponentialRampToValueAtTime(45,time+0.14);
-  g.gain.setValueAtTime(0.5,time);g.gain.exponentialRampToValueAtTime(0.0001,time+0.16);
-  o.connect(g);g.connect(master);o.start(time);o.stop(time+0.2);
+function shaker(time,vol){
+  const src=actx.createBufferSource();src.buffer=noiseBuf;
+  const f=actx.createBiquadFilter();f.type='highpass';f.frequency.value=6500;
+  const g=actx.createGain();
+  g.gain.setValueAtTime(vol,time);g.gain.exponentialRampToValueAtTime(0.0001,time+0.07);
+  src.connect(f);f.connect(g);g.connect(master);src.start(time);src.stop(time+0.09);
 }
-function playStep(){
-  if(!musicOn)return;
-  const spb=60/116/2; // 116 BPM, eighth notes
-  const t=actx.currentTime+0.06;
-  const bar=Math.floor(step/8)%4, beat=step%8, chord=CHORDS[bar];
-  if(beat%2===0)kick(t);
-  if(beat===0)note(chord[0]/2,t,spb*7,'triangle',0.20);           // bass
-  if(beat===4)note(chord[0]/2*1.5,t,spb*3,'triangle',0.14);
-  note(chord[beat%3]*2,t,spb*0.95,'triangle',0.075);               // arpeggio
-  if(beat%2===1)note(chord[(beat+1)%3]*4,t,spb*0.5,'sine',0.028); // sparkle
-  step++;
-  musicTimer=setTimeout(playStep,spb*1000);
+function scheduleStep(s8,time){
+  const bar=Math.floor(s8/8)%4, beat=s8%8;
+  if(beat===0||beat===3||beat===4)tone(150,time,0.18,'sine',0.85,48);      // mridangam gumki
+  if(beat===2||beat===6)tone(320,time,0.09,'triangle',0.30,210);           // mridangam chapu
+  shaker(time,beat%2?0.16:0.07);                                           // kanjira
+  if(beat===0)tone(SA/2,time,SPB*3.8,'triangle',0.34);                     // tanpura Sa
+  if(beat===4)tone(SA/2*1.5,time,SPB*3.8,'triangle',0.24);                 // tanpura Pa
+  if(beat===0)tone(SA/4*(bar===3?4/3:1),time,SPB*7.5,'sine',0.42);         // bass
+  const m=MELODY[s8%MELODY.length];
+  if(m>=0){tone(SA*RAGA[m],time,SPB*0.98,'triangle',0.30);
+           tone(SA*RAGA[m]*2,time,SPB*0.6,'sine',0.10);}                   // veena-ish melody
+}
+function scheduler(){
+  while(nextNoteTime<actx.currentTime+0.30){
+    scheduleStep(step,nextNoteTime);step++;nextNoteTime+=SPB;
+  }
 }
 function startMusic(){
-  if(musicOn)return;
-  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();
-    master=actx.createGain();master.gain.value=0.55;master.connect(actx.destination);}
-  actx.resume();musicOn=true;step=0;playStep();updateMusicBtn();
+  if(userMusicOff||songPlaying)return;
+  if(!ensureCtx())return;
+  unlockAudio();
+  const begin=()=>{ if(musicOn||userMusicOff||songPlaying)return;
+    musicOn=true;step=0;nextNoteTime=actx.currentTime+0.08;
+    scheduler();schedTimer=setInterval(scheduler,60);updateMusicBtn(); };
+  if(actx.state==='running')begin();
+  else actx.resume().then(begin).catch(()=>{});
+  updateMusicBtn();
 }
-function stopMusic(){musicOn=false;clearTimeout(musicTimer);updateMusicBtn()}
-function toggleMusic(){musicOn?stopMusic():startMusic()}
-function updateMusicBtn(){const b=$('musicBtn');if(b)b.textContent=musicOn?'🔊 Music: On':'🎵 Music: Off'}
+function stopMusic(){musicOn=false;clearInterval(schedTimer);schedTimer=null;updateMusicBtn()}
+function toggleMusic(){
+  if(musicOn){userMusicOff=true;stopMusic();}
+  else{userMusicOff=false;startMusic();}
+}
+function updateMusicBtn(){const b=$('musicBtn');if(b){b.textContent=musicOn?'🔊 Music: On':'🎵 Music: Off';b.setAttribute('aria-pressed',musicOn?'true':'false')}}
+// Browsers block autoplay: start on the FIRST tap/click/key anywhere
+// (Create Party, Join, any button), and re-resume if the context was suspended.
+['pointerdown','touchend','keydown'].forEach(ev=>
+  document.addEventListener(ev,()=>{ if(songPlaying)return;
+    if(musicOn&&actx&&actx.state!=='running')actx.resume().catch(()=>{});
+    else startMusic(); },{passive:true}));
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&musicOn&&actx&&actx.state!=='running')actx.resume().catch(()=>{});
+});
+// ---- Reveal: play that movie's song via legal YouTube embed (host TV) ----
+let currentSong=null;
+function playRevealSong(q){
+  if(!q||!q.song){return;}              // no verified embed: background music keeps playing
+  currentSong=q.song;songPlaying=true;stopMusic();
+  $('songTitle').textContent='🎵 '+q.song.song+' — '+q.song.movie;
+  $('songBox').style.display='block';
+  playSongNow();
+}
+function playSongNow(){
+  if(!currentSong)return;
+  $('songFrame').innerHTML='<iframe title="Movie song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+currentSong.yt+'?autoplay=1&rel=0&playsinline=1"></iframe>';
+}
+function stopSong(resumeBg){
+  if(!songPlaying&&!currentSong)return;
+  songPlaying=false;currentSong=null;
+  $('songFrame').innerHTML='';$('songBox').style.display='none';
+  if(resumeBg&&!userMusicOff)startMusic();
+}
 
 home();
 </script></body></html>
