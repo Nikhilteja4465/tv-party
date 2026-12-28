@@ -15,52 +15,55 @@ input,select{font:inherit;padding:14px;border-radius:14px;border:0;width:100%;ma
 .row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.big{font-size:28px;font-weight:800}.muted{opacity:.8}
 table{width:100%;border-collapse:collapse;font-size:22px}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.2)}
 #qr{background:#fff;padding:10px;border-radius:16px;width:190px;height:190px}
-</style></head><body><div class="wrap" id="app"></div>
+#musicBtn{position:fixed;right:16px;bottom:16px;z-index:50;border-radius:999px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+</style></head><body><div class="wrap" id="app"></div><button id="musicBtn" onclick="toggleMusic()">🎵 Music: Off</button>
 <script>
 const QUESTIONS=[
-  // ---- Picture guessing (emoji scenes) ----
-  { id: "p1", category: "picture", clue: "🦁 👑 🌅", prompt: "Guess the movie from the picture!", hint: "Hakuna Matata…", options: ["The Lion King", "Madagascar", "Jungle Book", "Zootopia"], answer: 0 },
-  { id: "p2", category: "picture", clue: "🕷️ 🧑 🕸️ 🏙️", prompt: "Guess the movie from the picture!", hint: "Your friendly neighbourhood hero", options: ["Batman", "Spider-Man", "Ant-Man", "Iron Man"], answer: 1 },
-  { id: "p3", category: "picture", clue: "🚢 🧊 💔 🌊", prompt: "Guess the movie from the picture!", hint: "A ship, an iceberg, a love story", options: ["Avatar", "Poseidon", "Titanic", "Life of Pi"], answer: 2 },
-  { id: "p4", category: "picture", clue: "🐠 🔍 🌊 🐢", prompt: "Guess the movie from the picture!", hint: "A dad searches the whole ocean", options: ["Shark Tale", "Moana", "The Little Mermaid", "Finding Nemo"], answer: 3 },
-  { id: "p5", category: "picture", clue: "🦖 🏝️ 🚙 😱", prompt: "Guess the movie from the picture!", hint: "Dinosaurs come back to life", options: ["Jurassic Park", "King Kong", "Godzilla", "Ice Age"], answer: 0 },
-  { id: "p6", category: "picture", clue: "🧙 ⚡ 🦉 🏰", prompt: "Guess the movie from the picture!", hint: "A boy, a scar, a school of magic", options: ["Narnia", "Harry Potter", "Doctor Strange", "Shazam"], answer: 1 },
-  { id: "p7", category: "picture", clue: "❄️ 👸 ⛄ 🎶", prompt: "Guess the movie from the picture!", hint: "Let it go, let it go…", options: ["Tangled", "Brave", "Frozen", "Cinderella"], answer: 2 },
-  { id: "p8", category: "picture", clue: "🍫 🏭 🎩 🍬", prompt: "Guess the movie from the picture!", hint: "A golden ticket changes everything", options: ["Matilda", "Paddington", "Mary Poppins", "Charlie and the Chocolate Factory"], answer: 3 },
-  { id: "p9", category: "picture", clue: "🎂 🎉 🎈 🥳", prompt: "What is happening in this picture?", hint: "Cake, candles and everyone you love", options: ["Birthday party", "Wedding", "Graduation", "New Year"], answer: 0 },
-  { id: "p10", category: "picture", clue: "🚗 💨 🛣️ 🎶", prompt: "What is happening in this picture?", hint: "Windows down, playlist up", options: ["Traffic jam", "Road trip", "Car race", "Driving test"], answer: 1 },
-  { id: "p11", category: "picture", clue: "🏖️ 🍹 🌴 😎", prompt: "What is happening in this picture?", hint: "Sand, sea and zero stress", options: ["Office party", "Mountain trek", "Beach holiday", "Fishing trip"], answer: 2 },
-  { id: "p12", category: "picture", clue: "🍿 🎬 🛋️ 🌙", prompt: "What is happening in this picture?", hint: "Best plan for a Friday night", options: ["Cinema hall", "Cooking show", "Sleepover", "Movie night at home"], answer: 3 },
+  // ---- Picture guessing (tough emoji scenes) ----
+  { id: "p1", category: "picture", clue: "🐀 👨‍🍳 🇫🇷 🍽️", prompt: "Guess the movie from the picture!", options: ["Ratatouille", "Stuart Little", "Flushed Away", "The Tale of Despereaux"], answer: 0 },
+  { id: "p2", category: "picture", clue: "🧠 😡 😢 😄 👧", prompt: "Guess the movie from the picture!", options: ["Soul", "Inside Out", "Coco", "Up"], answer: 1 },
+  { id: "p3", category: "picture", clue: "🚪 👹 👧 🔋", prompt: "Guess the movie from the picture!", options: ["Shrek", "Hotel Transylvania", "Monsters, Inc.", "The Boxtrolls"], answer: 2 },
+  { id: "p4", category: "picture", clue: "🧑‍🚀 🥔 🔴 🌱", prompt: "Guess the movie from the picture!", options: ["Gravity", "Interstellar", "Apollo 13", "The Martian"], answer: 3 },
+  { id: "p5", category: "picture", clue: "🏐 🏝️ ✈️ 📦", prompt: "Guess the movie from the picture!", options: ["Cast Away", "Life of Pi", "The Beach", "Swiss Army Man"], answer: 0 },
+  { id: "p6", category: "picture", clue: "🚗 ⚡ 🕰️ 🔥", prompt: "Guess the movie from the picture!", options: ["Timecop", "Back to the Future", "Looper", "The Time Machine"], answer: 1 },
+  { id: "p7", category: "picture", clue: "👻 🚫 🏙️ 🔫", prompt: "Guess the movie from the picture!", options: ["Men in Black", "Beetlejuice", "Ghostbusters", "Poltergeist"], answer: 2 },
+  { id: "p8", category: "picture", clue: "🦈 🚤 🏖️ 🎣", prompt: "Guess the movie from the picture!", options: ["Deep Blue Sea", "The Meg", "47 Meters Down", "Jaws"], answer: 3 },
+  { id: "p9", category: "picture", clue: "💊 🔴 🕶️ 🥄", prompt: "Guess the movie from the picture!", options: ["The Matrix", "Inception", "John Wick", "Minority Report"], answer: 0 },
+  { id: "p10", category: "picture", clue: "🌹 🏰 🕯️ 🫖", prompt: "Guess the movie from the picture!", options: ["Cinderella", "Beauty and the Beast", "Sleeping Beauty", "Tangled"], answer: 1 },
+  { id: "p11", category: "picture", clue: "🐼 🥋 🍜 🐢", prompt: "Guess the movie from the picture!", options: ["Mulan", "The Karate Kid", "Kung Fu Panda", "TMNT"], answer: 2 },
+  { id: "p12", category: "picture", clue: "🚀 🌌 👨‍👧 ⏳", prompt: "Guess the movie from the picture!", options: ["Arrival", "Passengers", "Ad Astra", "Interstellar"], answer: 3 },
 
-  // ---- Telugu movie guessing ----
-  { id: "m1", category: "movie", clue: "🏹 ⚔️ 👑 🌊", prompt: "Guess the Telugu movie!", hint: "Why did Kattappa kill him? The whole country asked!", options: ["Magadheera", "Baahubali", "RRR", "Sye Raa"], answer: 1 },
-  { id: "m2", category: "movie", clue: "🔥 🌊 🤝 🇮🇳", prompt: "Guess the Telugu movie!", hint: "Fire and water become best friends", options: ["Pushpa", "Devara", "RRR", "Kalki 2898 AD"], answer: 2 },
-  { id: "m3", category: "movie", clue: "🪵 🔥 🌸 😎", prompt: "Guess the Telugu movie!", hint: "Thaggede Le! Red sandalwood smuggler", options: ["Pushpa", "KGF", "Rangasthalam", "Sarrainodu"], answer: 0 },
-  { id: "m4", category: "movie", clue: "🪰 💔 🔪", prompt: "Guess the Telugu movie!", hint: "Reborn as a housefly to take revenge", options: ["Maryada Ramanna", "Eega", "Vikramarkudu", "Chatrapathi"], answer: 1 },
-  { id: "m5", category: "movie", clue: "🏏 👨‍👦 ❤️", prompt: "Guess the Telugu movie!", hint: "A father returns to cricket for his son", options: ["Majili", "Dear Comrade", "Jersey", "MCA"], answer: 2 },
-  { id: "m6", category: "movie", clue: "🩺 💔 🥃", prompt: "Guess the Telugu movie!", hint: "A brilliant doctor, a broken heart", options: ["Pelli Choopulu", "Geetha Govindam", "Fidaa", "Arjun Reddy"], answer: 3 },
-  { id: "m7", category: "movie", clue: "🏠 💼 🎶 💃", prompt: "Guess the Telugu movie!", hint: "Butta Bomma… Allu Arjun enters a rich family's home", options: ["Ala Vaikunthapurramuloo", "Sarrainodu", "DJ", "Race Gurram"], answer: 0 },
-  { id: "m8", category: "movie", clue: "🎓 👫 🎉 📚", prompt: "Guess the Telugu movie!", hint: "College friends, first love, pure nostalgia", options: ["Bommarillu", "Happy Days", "Anand", "Godavari"], answer: 1 },
-  { id: "m9", category: "movie", clue: "⚔️ 🔁 ❤️ 🏰", prompt: "Guess the Telugu movie!", hint: "A warrior reborn after 400 years for love", options: ["Baahubali", "Damarukam", "Magadheera", "Bhairava Dweepam"], answer: 2 },
-  { id: "m10", category: "movie", clue: "🐒 ⚡ 🦸 💥", prompt: "Guess the Telugu movie!", hint: "A small-town boy gets Hanuman's powers", options: ["Zombie Reddy", "Karthikeya 2", "Major", "Hanu-Man"], answer: 3 },
-  { id: "m11", category: "movie", clue: "🤖 🔮 🏙️ ⚔️", prompt: "Guess the Telugu movie!", hint: "Prabhas in a futuristic world, year 2898", options: ["Kalki 2898 AD", "Saaho", "Radhe Shyam", "Salaar"], answer: 0 },
-  { id: "m12", category: "movie", clue: "🎧 💃 😂 🕺", prompt: "Guess the Telugu movie!", hint: "A DJ, a mystery girl and full comedy", options: ["Jathi Ratnalu", "DJ Tillu", "F2", "Agent Sai Srinivasa Athreya"], answer: 1 },
-  { id: "m13", category: "movie", clue: "🏦 💸 🧠 😏", prompt: "Guess the Telugu movie!", hint: "A bank employee finds a shortcut to money", options: ["Maharaja", "Sita Ramam", "Lucky Baskhar", "Hi Nanna"], answer: 2 },
-  { id: "m14", category: "movie", clue: "🌊 ⚓ ⚔️ 🐟", prompt: "Guess the Telugu movie!", hint: "Jr NTR rules the sea coast", options: ["Aravinda Sametha", "Temper", "Janatha Garage", "Devara"], answer: 3 },
+  // ---- Telugu movie guessing (tough) ----
+  { id: "m1", category: "movie", clue: "🏰 🎭 ✨ 👑", prompt: "Guess the Telugu movie!", options: ["Mayabazar", "Gundamma Katha", "Missamma", "Pathala Bhairavi"], answer: 0 },
+  { id: "m2", category: "movie", clue: "🗡️ 🏺 👹 🏰", prompt: "Guess the Telugu movie!", options: ["Mayabazar", "Pathala Bhairavi", "Bhairava Dweepam", "Jagadeka Veeruni Katha"], answer: 1 },
+  { id: "m3", category: "movie", clue: "🎶 👴 🙏 🎤", prompt: "Guess the Telugu movie!", options: ["Sagara Sangamam", "Saptapadi", "Shankarabharanam", "Sruthilayalu"], answer: 2 },
+  { id: "m4", category: "movie", clue: "💃 🍺 💔 🎭", prompt: "Guess the Telugu movie!", options: ["Geethanjali", "Abhinandana", "Swathi Muthyam", "Sagara Sangamam"], answer: 3 },
+  { id: "m5", category: "movie", clue: "❤️ 🏥 🌧️ 🕯️", prompt: "Guess the Telugu movie!", options: ["Geethanjali", "Prema", "Nirnayam", "Anthahpuram"], answer: 0 },
+  { id: "m6", category: "movie", clue: "🎓 🚲 ⛓️ 🔪", prompt: "Guess the Telugu movie!", options: ["Gaayam", "Shiva", "Money", "Ankusam"], answer: 1 },
+  { id: "m7", category: "movie", clue: "💰 🏃‍♀️ 🔫 🚆", prompt: "Guess the Telugu movie!", options: ["Money", "Gentleman", "Kshana Kshanam", "April 1 Vidudala"], answer: 2 },
+  { id: "m8", category: "movie", clue: "🎯 🔫 🏡 👨‍👩‍👧", prompt: "Guess the Telugu movie!", options: ["Pokiri", "Businessman", "Dookudu", "Athadu"], answer: 3 },
+  { id: "m9", category: "movie", clue: "🕵️ 🔫 🏙️ 😎", prompt: "Guess the Telugu movie!", options: ["Pokiri", "Athadu", "Jalsa", "Desamuduru"], answer: 0 },
+  { id: "m10", category: "movie", clue: "🚕 🙏 🌵 😂", prompt: "Guess the Telugu movie!", options: ["Julayi", "Khaleja", "Dookudu", "Businessman"], answer: 1 },
+  { id: "m11", category: "movie", clue: "👨‍👦 🔁 ❤️ 👴", prompt: "Guess the Telugu movie!", options: ["Majili", "Hi Nanna", "Manam", "Ninnu Kori"], answer: 2 },
+  { id: "m12", category: "movie", clue: "🏡 🌾 🤝 💰", prompt: "Guess the Telugu movie!", options: ["Janatha Garage", "Maharshi", "Bharat Ane Nenu", "Srimanthudu"], answer: 3 },
+  { id: "m13", category: "movie", clue: "👵 🏠 💍 😂", prompt: "Guess the Telugu movie!", options: ["Gundamma Katha", "Missamma", "Ardhangi", "Pelli Pustakam"], answer: 0 },
+  { id: "m14", category: "movie", clue: "🏰 👩 🔫 🌾", prompt: "Guess the Telugu movie!", options: ["Samarasimha Reddy", "Anthahpuram", "Narasimha Naidu", "Indra"], answer: 1 },
 
-  // ---- Trivia ----
-  { id: "t1", category: "trivia", clue: "🎬 👑", prompt: "Who directed Baahubali and RRR?", hint: "India's biggest blockbuster maker", options: ["Trivikram Srinivas", "S. S. Rajamouli", "Sukumar", "Koratala Siva"], answer: 1 },
-  { id: "t2", category: "trivia", clue: "🏆 🎶", prompt: "Which RRR song won the Oscar?", hint: "The whole world danced to it", options: ["Dosti", "Komuram Bheemudo", "Naatu Naatu", "Etthara Jenda"], answer: 2 },
-  { id: "t3", category: "trivia", clue: "🌸 🔥", prompt: "Who played Pushpa Raj?", hint: "The Icon Star", options: ["Allu Arjun", "Ram Charan", "Jr NTR", "Prabhas"], answer: 0 },
-  { id: "t4", category: "trivia", clue: "🎵 💃", prompt: "\"Butta Bomma\" song is from which movie?", hint: "Allu Arjun + Pooja Hegde", options: ["Pushpa", "Sarrainodu", "DJ", "Ala Vaikunthapurramuloo"], answer: 3 },
-  { id: "t5", category: "trivia", clue: "🏏 ❤️", prompt: "Who is the hero of Jersey?", hint: "Natural Star", options: ["Nani", "Vijay Deverakonda", "Sharwanand", "Adivi Sesh"], answer: 0 },
-  { id: "t6", category: "trivia", clue: "🏙️ 🎥", prompt: "Ramoji Film City is in which city?", hint: "Biryani capital too!", options: ["Chennai", "Hyderabad", "Bengaluru", "Vijayawada"], answer: 1 },
-  { id: "t7", category: "trivia", clue: "🎭 ✨", prompt: "Telugu cinema is popularly called…?", hint: "Starts with T, ends with wood", options: ["Kollywood", "Bollywood", "Tollywood", "Mollywood"], answer: 2 },
-  { id: "t8", category: "trivia", clue: "🐒 ⚡", prompt: "Who is the hero of Hanu-Man?", hint: "From child artist to superhero", options: ["Siddhu Jonnalagadda", "Naveen Polishetty", "Vishwak Sen", "Teja Sajja"], answer: 3 },
-  { id: "t9", category: "trivia", clue: "🎼 🎤", prompt: "Music director DSP's full name is…?", hint: "Rockstar of Tollywood music", options: ["Devi Sri Prasad", "S. Thaman", "Anirudh", "Mickey J Meyer"], answer: 0 },
-  { id: "t10", category: "trivia", clue: "⚽ 🏟️", prompt: "How many players does a football team field at once?", hint: "Count them on the pitch", options: ["9", "11", "10", "12"], answer: 1 },
-  { id: "t11", category: "trivia", clue: "🪐 🌌", prompt: "Which is the largest planet in our solar system?", hint: "A giant with a big red spot", options: ["Saturn", "Neptune", "Jupiter", "Mars"], answer: 2 },
-  { id: "t12", category: "trivia", clue: "🍛 🌶️", prompt: "Hyderabadi biryani is traditionally cooked in which style?", hint: "Sealed pot, slow steam cooking", options: ["Tandoor", "Frying", "Boiling", "Dum"], answer: 3 },
+  // ---- Trivia (tough) ----
+  { id: "t1", category: "trivia", clue: "🎬 🚲", prompt: "Who directed the 1989 film Shiva?", options: ["Ram Gopal Varma", "Krishna Vamsi", "Puri Jagannadh", "Teja"], answer: 0 },
+  { id: "t2", category: "trivia", clue: "🎬 🏰", prompt: "Who directed Mayabazar (1957)?", options: ["B. N. Reddy", "K. V. Reddy", "L. V. Prasad", "K. B. Tilak"], answer: 1 },
+  { id: "t3", category: "trivia", clue: "🎥 🗣️", prompt: "Which was the first Telugu talkie film?", options: ["Harishchandra", "Lava Kusa", "Bhakta Prahlada", "Sati Anasuya"], answer: 2 },
+  { id: "t4", category: "trivia", clue: "🏹 📅", prompt: "In which year was Baahubali: The Beginning released?", options: ["2013", "2014", "2016", "2015"], answer: 3 },
+  { id: "t5", category: "trivia", clue: "👑 ⚔️", prompt: "Who played Bhallaladeva in Baahubali?", options: ["Rana Daggubati", "Sathyaraj", "Nassar", "Subbaraju"], answer: 0 },
+  { id: "t6", category: "trivia", clue: "🪰 🎼", prompt: "Who composed the music for Eega?", options: ["Devi Sri Prasad", "M. M. Keeravani", "S. Thaman", "Anup Rubens"], answer: 1 },
+  { id: "t7", category: "trivia", clue: "🏏 🎬", prompt: "Who directed Jersey?", options: ["Vivek Athreya", "Tharun Bhascker", "Gowtam Tinnanuri", "Venky Atluri"], answer: 2 },
+  { id: "t8", category: "trivia", clue: "🩺 🎬", prompt: "Who directed Arjun Reddy?", options: ["Rahul Sankrityan", "Hanu Raghavapudi", "Parasuram", "Sandeep Reddy Vanga"], answer: 3 },
+  { id: "t9", category: "trivia", clue: "🐒 🎬", prompt: "Who directed Hanu-Man?", options: ["Prasanth Varma", "Sailesh Kolanu", "Vivek Athreya", "Anudeep KV"], answer: 0 },
+  { id: "t10", category: "trivia", clue: "🏦 🎬", prompt: "Who directed Lucky Baskhar?", options: ["Gowtam Tinnanuri", "Venky Atluri", "Vivek Athreya", "Sailesh Kolanu"], answer: 1 },
+  { id: "t11", category: "trivia", clue: "🤖 🎬", prompt: "Who directed Kalki 2898 AD?", options: ["Sujeeth", "Radha Krishna Kumar", "Nag Ashwin", "Prashanth Neel"], answer: 2 },
+  { id: "t12", category: "trivia", clue: "🪵 🎼", prompt: "Who composed the music for Pushpa: The Rise?", options: ["S. Thaman", "Anirudh", "Sam C. S.", "Devi Sri Prasad"], answer: 3 },
+  { id: "t13", category: "trivia", clue: "⚔️ 💃", prompt: "Who played the princess Mithravinda in Magadheera?", options: ["Kajal Aggarwal", "Tamannaah", "Anushka Shetty", "Samantha"], answer: 0 },
+  { id: "t14", category: "trivia", clue: "🎓 🎬", prompt: "Who directed Happy Days?", options: ["Indraganti", "Sekhar Kammula", "Krish", "Deva Katta"], answer: 1 },
 ];
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -81,6 +84,7 @@ function home(){
 }
 function makeCode(){const L='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('')}
 function startHost(){
+ startMusic();
  role='host';host.title=$('title').value.trim()||host.title;host.hostName=$('hname').value.trim();host.code=makeCode();
  peer=new Peer('tvparty-'+host.code.toLowerCase());
  peer.on('open',renderHost);
@@ -107,7 +111,7 @@ function publicState(){
  return {code:host.code,title:host.title,hostName:host.hostName,phase:host.phase,mode:host.mode,q:host.q,total:host.deck.length,startedAt:host.startedAt,
  players:Object.values(host.players).sort((a,b)=>b.score-a.score).map(p=>({...p,answered:p.id in host.answers})),
  answered:Object.keys(host.answers).length,
- question:q&&host.phase!=='lobby'?{clue:q.clue,prompt:q.prompt,hint:q.hint,options:q.options,correct:host.phase==='question'?null:q.correct}:null};
+ question:q&&host.phase!=='lobby'?{clue:q.clue,prompt:q.prompt,options:q.options,correct:host.phase==='question'?null:q.correct}:null};
 }
 function broadcast(){const s=publicState();Object.values(conns).forEach(c=>{try{c.send({type:'state',state:s})}catch(e){}})}
 function startGame(){
@@ -143,8 +147,7 @@ function renderHost(){
  } else {
   const q=s.question;
   body=`<div class="row"><span class="big">Question ${s.q+1} / ${s.total}</span><span class="big" id="timer"></span><span>${s.answered}/${s.players.length} answered</span></div>
-  <div class="clue">${esc(q.clue)}</div><h2 style="text-align:center">${esc(q.prompt)}</h2><p style="text-align:center" class="muted">Hint: ${esc(q.hint)}</p>
-  <div class="grid">${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':''}" disabled>${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>
+  <div class="clue">${esc(q.clue)}</div><h2 style="text-align:center">${esc(q.prompt)}</h2><div class="grid">${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':''}" disabled>${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>
   ${s.phase==='question'?'<button onclick="reveal()">Reveal Answer</button>':`<button onclick="nextQ()">${s.q+1>=s.total?'Show Winner 🏆':'Next Question →'}</button>`}
   <div class="card">${board(s)}</div>`;
  }
@@ -160,6 +163,7 @@ function tick(s){
 function join(){
  const code=$('code').value.trim().toUpperCase(),name=$('pname').value.trim();
  if(code.length!==4||!name){$('err').textContent='Room code + your name ivvandi.';return}
+ startMusic();
  role='player';app.innerHTML='<h1>Connecting…</h1><p class="sub">TV ki connect avuthunnaanu…</p>';
  peer=new Peer();
  peer.on('open',()=>{
@@ -186,5 +190,45 @@ function renderPlayer(){
  }
  app.innerHTML=`<h1 style="font-size:40px">${esc(s.title)}</h1>${body}`;tick(s);
 }
+// ---- Background party music: generated live with WebAudio (no copyrighted songs) ----
+let actx=null,master=null,musicOn=false,musicTimer=null,step=0;
+const CHORDS=[[220,261.63,329.63],[174.61,220,261.63],[130.81,164.81,196],[196,246.94,293.66]]; // Am F C G
+function note(freq,time,dur,type,vol){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(vol,time+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  o.connect(g);g.connect(master);o.start(time);o.stop(time+dur+0.05);
+}
+function kick(time){
+  const o=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(140,time);
+  o.frequency.exponentialRampToValueAtTime(45,time+0.14);
+  g.gain.setValueAtTime(0.5,time);g.gain.exponentialRampToValueAtTime(0.0001,time+0.16);
+  o.connect(g);g.connect(master);o.start(time);o.stop(time+0.2);
+}
+function playStep(){
+  if(!musicOn)return;
+  const spb=60/116/2; // 116 BPM, eighth notes
+  const t=actx.currentTime+0.06;
+  const bar=Math.floor(step/8)%4, beat=step%8, chord=CHORDS[bar];
+  if(beat%2===0)kick(t);
+  if(beat===0)note(chord[0]/2,t,spb*7,'triangle',0.20);           // bass
+  if(beat===4)note(chord[0]/2*1.5,t,spb*3,'triangle',0.14);
+  note(chord[beat%3]*2,t,spb*0.95,'triangle',0.075);               // arpeggio
+  if(beat%2===1)note(chord[(beat+1)%3]*4,t,spb*0.5,'sine',0.028); // sparkle
+  step++;
+  musicTimer=setTimeout(playStep,spb*1000);
+}
+function startMusic(){
+  if(musicOn)return;
+  if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();
+    master=actx.createGain();master.gain.value=0.55;master.connect(actx.destination);}
+  actx.resume();musicOn=true;step=0;playStep();updateMusicBtn();
+}
+function stopMusic(){musicOn=false;clearTimeout(musicTimer);updateMusicBtn()}
+function toggleMusic(){musicOn?stopMusic():startMusic()}
+function updateMusicBtn(){const b=$('musicBtn');if(b)b.textContent=musicOn?'🔊 Music: On':'🎵 Music: Off'}
+
 home();
 </script></body></html>
