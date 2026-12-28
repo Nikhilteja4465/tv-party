@@ -16,13 +16,16 @@ input,select{font:inherit;padding:14px;border-radius:14px;border:0;width:100%;ma
 table{width:100%;border-collapse:collapse;font-size:22px}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.2)}
 #qr{background:#fff;padding:10px;border-radius:16px;width:190px;height:190px}
 #musicBtn{position:fixed;right:16px;bottom:16px;z-index:50;border-radius:999px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#songBox{position:fixed;left:16px;bottom:16px;z-index:50;background:rgba(10,4,32,.92);border:2px solid #facc15;border-radius:18px;padding:10px;display:none;max-width:min(92vw,460px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
-#songBox iframe{width:min(84vw,420px);aspect-ratio:16/9;border:0;border-radius:12px;display:block}
-#songTitle{font-weight:800;margin:2px 4px 8px;font-size:18px}
+#songBox{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;background:rgba(10,4,32,.96);border:3px solid #facc15;border-radius:22px;padding:14px;display:none;width:min(94vw,820px);box-shadow:0 18px 60px rgba(0,0,0,.65);text-align:center}
+#songBox iframe{width:100%;aspect-ratio:16/9;max-height:48vh;border:0;border-radius:14px;display:block;background:#000}
+#songTitle{font-weight:900;margin:2px 4px 10px;font-size:clamp(20px,3.4vw,34px)}
+#songHint{opacity:.85;margin:8px 4px 2px;font-size:15px}
+#songPlayBtn{font-size:clamp(18px,2.6vw,26px);padding:16px 28px}
 </style></head><body><div class="wrap" id="app"></div><button id="musicBtn" onclick="toggleMusic()">🎵 Music: Off</button>
 <div id="songBox"><div id="songTitle"></div><div id="songFrame"></div>
-<button onclick="playSongNow()" style="padding:10px 16px">▶ Song play cheyyandi</button>
-<button class="alt" onclick="stopSong(true)" style="padding:10px 16px">✕ Close</button></div>
+<div id="songHint">Sound rakapothe okka saari ▶ nokkandi</div>
+<button id="songPlayBtn" onclick="playSongNow()">▶ Song Play</button>
+<button class="alt" onclick="stopSong(true,true)" style="padding:16px 22px">✕ Close</button></div>
 <script>
 const QUESTIONS=[
   // ---- Picture guessing (tough emoji scenes) ----
@@ -155,7 +158,7 @@ function nextQ(first){
  host.phase='question';host.answers={};host.startedAt=Date.now();broadcast();renderHost();
  clearTimeout(window._t);window._t=setTimeout(reveal,20500);
 }
-function reveal(){if(host.phase!=='question')return;clearTimeout(window._t);host.phase='reveal';broadcast();renderHost();playRevealSong(host.deck[host.q])}
+function reveal(){if(host.phase!=='question')return;clearTimeout(window._t);host.phase='reveal';broadcast();renderHost();const q=host.deck[host.q];playRevealSong(q,q&&q.song?'h'+host.q+'-'+q.song.yt:null)}
 function lobby(){stopSong(true);host.phase='lobby';host.deck=[];broadcast();renderHost()}
 function renderHost(){
  const s=publicState(),joinUrl=location.origin+location.pathname+'?code='+host.code;
@@ -212,9 +215,12 @@ function renderPlayer(){
   const q=s.question;
   body=`<div class="row"><span class="big">${s.q+1}/${s.total}</span><span class="big" id="timer"></span></div><div class="clue">${esc(q.clue)}</div><h2>${esc(q.prompt)}</h2>
   ${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':(s.phase==='reveal'&&myChoice===i?'wrong':'')}" ${myChoice!==null||s.phase!=='question'?'disabled':''} onclick="answer(${i})">${'ABCD'[i]}. ${esc(o)}${myChoice===i?' ✓':''}</button>`).join('')}
-  ${myChoice!==null&&s.phase==='question'?'<p class="big">Answer locked 🔒</p>':''}${s.phase==='reveal'&&q.song?`<p class="big">🎵 ${esc(q.song.song)} — ${esc(q.song.movie)}</p><p><a href="https://www.youtube.com/watch?v=${q.song.yt}" target="_blank" rel="noopener" style="color:#facc15;font-weight:800">▶ YouTube lo song vinnandi</a></p>`:''}<div class="card">${board(s)}</div>`;
+  ${myChoice!==null&&s.phase==='question'?'<p class="big">Answer locked 🔒</p>':''}${s.phase==='reveal'&&q.song?`<p class="big">🎵 Song play avuthundi…</p>`:''}<div class="card">${board(s)}</div>`;
  }
  app.innerHTML=`<h1 style="font-size:40px">${esc(s.title)}</h1>${body}`;tick(s);
+ // Direct in-page song player on phones too — no external link.
+ if(s.phase==='reveal'&&s.question&&s.question.song)playRevealSong({song:s.question.song},'p'+s.q+'-'+s.question.song.yt);
+ else if(s.phase!=='reveal')stopSong(true);
 }
 // ---- Telugu-style background music, generated live with WebAudio ----
 // No copyrighted cinema songs are embedded. This is an original instrumental
@@ -303,22 +309,30 @@ function updateMusicBtn(){const b=$('musicBtn');if(b){b.textContent=musicOn?'�
 document.addEventListener('visibilitychange',()=>{
   if(!document.hidden&&musicOn&&actx&&actx.state!=='running')actx.resume().catch(()=>{});
 });
-// ---- Reveal: play that movie's song via legal YouTube embed (host TV) ----
-let currentSong=null;
-function playRevealSong(q){
+// ---- Reveal: play that movie's song directly in a prominent in-page
+// embedded player (TV + phones). No external link, no audio files hosted here.
+let currentSong=null,currentSongKey=null,dismissedSongKey=null;
+function playRevealSong(q,key){
   if(!q||!q.song){return;}              // no verified embed: background music keeps playing
-  currentSong=q.song;songPlaying=true;stopMusic();
+  key=key||q.song.yt;
+  if(key===dismissedSongKey)return;     // user closed this one; don't reopen on re-render
+  if(key===currentSongKey&&songPlaying)return; // already playing; re-renders must not restart it
+  currentSong=q.song;currentSongKey=key;songPlaying=true;stopMusic();
   $('songTitle').textContent='🎵 '+q.song.song+' — '+q.song.movie;
   $('songBox').style.display='block';
-  playSongNow();
+  playSongNow();                        // autoplay attempt right at reveal
 }
 function playSongNow(){
+  // Also the one-tap fallback: this tap is a user gesture, so reloading the
+  // player here lets sound start even if the browser blocked autoplay.
   if(!currentSong)return;
-  $('songFrame').innerHTML='<iframe title="Movie song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+currentSong.yt+'?autoplay=1&rel=0&playsinline=1"></iframe>';
+  $('songFrame').innerHTML='<iframe title="Movie song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+currentSong.yt+'?autoplay=1&mute=0&rel=0&playsinline=1"></iframe>';
 }
-function stopSong(resumeBg){
+function stopSong(resumeBg,manual){
+  if(manual)dismissedSongKey=currentSongKey;
+  else dismissedSongKey=null;
   if(!songPlaying&&!currentSong)return;
-  songPlaying=false;currentSong=null;
+  songPlaying=false;currentSong=null;currentSongKey=null;
   $('songFrame').innerHTML='';$('songBox').style.display='none';
   if(resumeBg&&!userMusicOff)startMusic();
 }
