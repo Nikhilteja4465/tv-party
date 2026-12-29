@@ -3,29 +3,60 @@
 <title>TV Party Mode</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 600px at 20% 0,#5b21b6,transparent),radial-gradient(900px 600px at 90% 100%,#db2777,transparent),#120826;color:#fff;min-height:100vh}
-.wrap{max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(38px,7vw,76px);margin:10px 0;line-height:1}.sub{opacity:.85;font-size:clamp(16px,2.5vw,24px)}
-.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:24px;padding:22px;backdrop-filter:blur(10px);margin:18px 0}
-button{font:inherit;font-weight:800;border:0;border-radius:16px;padding:16px 22px;cursor:pointer;background:#facc15;color:#221100;margin:6px}button.alt{background:#fff;color:#3b0764}button.sel{background:#22c55e;color:#fff}
-input,select{font:inherit;padding:14px;border-radius:14px;border:0;width:100%;margin:8px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}.code{font-size:clamp(54px,10vw,110px);font-weight:900;letter-spacing:.12em;color:#facc15}
-.players{display:flex;flex-wrap:wrap;gap:12px}.player{background:#fff;color:#221133;border-radius:999px;padding:12px 18px;font-weight:800;font-size:20px}
-.clue{font-size:clamp(54px,10vw,110px);text-align:center;padding:20px}.opt{display:block;width:100%;text-align:left;background:#fff;color:#221133;font-size:clamp(18px,3vw,30px)}
-.opt.correct{background:#22c55e;color:#fff}.opt.wrong{background:#ef4444;color:#fff}.opt:disabled{opacity:.85}
-.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}.big{font-size:28px;font-weight:800}.muted{opacity:.8}
-table{width:100%;border-collapse:collapse;font-size:22px}td{padding:10px;border-bottom:1px solid rgba(255,255,255,.2)}
-#qr{background:#fff;padding:10px;border-radius:16px;width:190px;height:190px}
-#musicBtn{position:fixed;right:16px;bottom:16px;z-index:50;border-radius:999px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#songBox{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;background:rgba(10,4,32,.96);border:3px solid #facc15;border-radius:22px;padding:14px;display:none;width:min(94vw,820px);box-shadow:0 18px 60px rgba(0,0,0,.65);text-align:center}
-#songBox iframe{width:100%;aspect-ratio:16/9;max-height:48vh;border:0;border-radius:14px;display:block;background:#000}
-#songTitle{font-weight:900;margin:2px 4px 10px;font-size:clamp(20px,3.4vw,34px)}
-#songHint{opacity:.85;margin:8px 4px 2px;font-size:15px}
-#songPlayBtn{font-size:clamp(18px,2.6vw,26px);padding:16px 28px}
-</style></head><body><div class="wrap" id="app"></div><button id="musicBtn" onclick="toggleMusic()">🎵 Music: Off</button>
+:root{--ink:#2e1b10;--paper:#f6e8cf;--cream:#fff9ec;--red:#b23a2a;--mustard:#df9f27;--teal:#1e6b57;--brown:#241611}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--brown);background-image:radial-gradient(rgba(246,232,207,.07) 1.5px,transparent 1.6px);background-size:26px 26px;color:var(--paper);min-height:100vh}
+.wrap{max-width:1120px;margin:auto;padding:28px 22px 90px}
+h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(44px,7.5vw,84px);margin:6px 0;line-height:1.02}
+h2{font-size:clamp(26px,3.6vw,40px);margin:14px 0}
+.eyebrow{letter-spacing:.22em;font-size:13px;font-weight:700;color:var(--mustard);text-transform:uppercase}
+.sub{color:#e8d7b8;font-size:clamp(16px,2.2vw,21px);line-height:1.5;max-width:640px}
+.rule{border:0;border-top:2px dashed rgba(246,232,207,.35);margin:22px 0}
+.card{background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:18px;padding:24px;box-shadow:7px 7px 0 rgba(0,0,0,.45);margin:18px 0}
+.card .muted{color:#6d5744}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:12px;padding:14px 22px;cursor:pointer;background:var(--mustard);color:var(--ink);margin:6px 6px 6px 0;box-shadow:3px 3px 0 rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.alt{background:var(--cream);color:var(--ink)}
+button.sel{background:var(--teal);color:#fff;border-color:var(--ink)}
+button.primary{background:var(--red);color:#fff8ec;font-size:19px;padding:16px 28px}
+input,select{font:inherit;padding:14px 16px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);width:100%;margin:8px 0}
+input:focus{outline:3px solid var(--mustard);outline-offset:1px}
+label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6d5744}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.code{font-family:Georgia,serif;font-size:clamp(58px,10vw,112px);font-weight:700;letter-spacing:.14em;color:var(--mustard);line-height:1.05}
+.players{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.player{display:inline-flex;align-items:center;gap:9px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 16px 8px 8px;font-weight:700;font-size:19px}
+.player .ini{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff8ec;display:inline-flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:17px}
+.clue{font-size:clamp(52px,10vw,104px);text-align:center;padding:26px 10px;background:var(--cream);border:2px solid var(--ink);border-radius:18px;box-shadow:7px 7px 0 rgba(0,0,0,.45);margin:18px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--cream);color:var(--ink);font-size:clamp(18px,2.8vw,28px);padding:18px 20px;margin:10px 0}
+.opt .letter{display:inline-flex;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);align-items:center;justify-content:center;font-family:Georgia,serif;margin-right:12px;font-size:17px;vertical-align:middle}
+.opt.correct{background:var(--teal);color:#fff}.opt.correct .letter{border-color:#fff}
+.opt.wrong{background:var(--red);color:#fff}.opt.wrong .letter{border-color:#fff}
+.opt:disabled{opacity:1}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.big{font-size:24px;font-weight:700}.muted{opacity:.85}
+.pill{display:inline-block;border:2px solid var(--paper);border-radius:999px;padding:6px 14px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:21px;color:var(--ink)}
+td{padding:11px 8px;border-bottom:1px solid #e3d3b4}
+tr:last-child td{border-bottom:0}
+#qr{background:#fff;padding:10px;border:2px solid var(--ink);border-radius:14px;width:190px;height:190px;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+.steps{margin:10px 0 4px;padding-left:22px;line-height:1.65;color:#57412e}
+#musicBtn{position:fixed;right:16px;bottom:16px;z-index:50;border-radius:999px;padding:11px 18px;background:var(--cream)}
+#songBox{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-radius:18px;padding:16px;display:none;width:min(94vw,820px);box-shadow:8px 8px 0 rgba(0,0,0,.55);text-align:center}
+#songBox iframe{width:100%;aspect-ratio:16/9;max-height:48vh;border:0;border-radius:10px;display:block;background:#000}
+#songTitle{font-family:Georgia,serif;font-weight:700;margin:2px 4px 10px;font-size:clamp(20px,3.4vw,32px)}
+#songHint{color:#6d5744;margin:8px 4px 2px;font-size:15px}
+#songPlayBtn{font-size:clamp(18px,2.6vw,24px);padding:15px 28px;background:var(--red);color:#fff8ec}
+.foot{margin-top:34px;color:#b9a27e;font-size:14px}
+@media(max-width:640px){.wrap{padding:20px 16px 90px}.card{padding:19px}}
+</style></head><body><div class="wrap" id="app"></div><button id="musicBtn" onclick="toggleMusic()">♪ Music: Off</button>
 <div id="songBox"><div id="songTitle"></div><div id="songFrame"></div>
 <div id="songHint">Sound rakapothe okka saari ▶ nokkandi</div>
 <button id="songPlayBtn" onclick="playSongNow()">▶ Song Play</button>
-<button class="alt" onclick="stopSong(true,true)" style="padding:16px 22px">✕ Close</button></div>
+<button class="alt" onclick="stopSong(true,true)" style="padding:16px 22px">Close</button></div>
 <script>
 const QUESTIONS=[
   // ---- Picture guessing (tough emoji scenes) ----
@@ -94,21 +125,31 @@ const SONGS={
  t2:{movie:'Mayabazar',song:'Lahiri Lahiri Lahirilo',yt:'cKBuUJDJ-tE'}
 };
 const $=id=>document.getElementById(id), app=$('app');
+const chip=p=>`<span class="player"><span class="ini">${esc((p.name||'?').trim().charAt(0).toUpperCase()||'?')}</span>${esc(p.name)}</span>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const AV=['🦁','🐯','🦊','🐼','🦄','🐸','🦉','🐙','🦋','🚀'];
 let role=null,peer=null,conns={},conn=null,myId=null,myChoice=null,state=null,timerInt=null;
-let host={code:'',title:'Welcome to the Party! 🎉',hostName:'',phase:'lobby',mode:'mix',count:8,deck:[],q:0,startedAt:0,players:{},answers:{}};
+let host={code:'',title:'Welcome to the Party!',hostName:'',phase:'lobby',mode:'mix',count:8,deck:[],q:0,startedAt:0,players:{},answers:{}};
 const params=new URLSearchParams(location.search);
 function home(){
- app.innerHTML=`<h1>🎉 TV Party Mode</h1><p class="sub">Telugu movie guessing • Picture guessing • Trivia<br>TV meeda host cheyyandi, friends phone nunchi join avuthaaru.</p>
- <div class="grid"><div class="card"><div class="big">📺 Host on TV</div><p class="muted">Open this on the TV / laptop. Keep this tab open during the game.</p>
- <input id="title" value="Welcome to the Party! 🎉" maxlength="60"><input id="hname" placeholder="Host name" maxlength="30">
- <button onclick="startHost()">Create Party</button></div>
- <div class="card"><div class="big">📱 Join on Phone</div><p class="muted">Enter the code shown on the TV.</p>
- <input id="code" placeholder="ROOM CODE" maxlength="4" style="text-transform:uppercase" value="${esc(params.get('code')||'')}">
- <input id="pname" placeholder="Your name" maxlength="30">
- <button class="alt" onclick="join()">Join Party</button></div></div><p id="err" class="muted"></p>`;
+ app.innerHTML=`<p class="eyebrow">Friends &middot; Family &middot; Movie night</p>
+ <h1>TV Party</h1>
+ <p class="sub">Telugu movie guessing, picture guessing and trivia &mdash; on the big screen, with everyone answering from their phone.</p>
+ <hr class="rule">
+ <div class="grid">
+  <div class="card"><div class="big serif">Host on the TV</div>
+  <ol class="steps"><li>Open this page on the TV or laptop.</li><li>Create the party and keep this tab open.</li><li>Friends join with the code on screen.</li></ol>
+  <label>Party title</label><input id="title" value="Welcome to the Party!" maxlength="60">
+  <label>Host name</label><input id="hname" placeholder="Your name" maxlength="30">
+  <button class="primary" onclick="startHost()">Create party</button></div>
+  <div class="card"><div class="big serif">Join on your phone</div>
+  <ol class="steps"><li>Look at the TV for the room code.</li><li>Type it here with your name.</li><li>Your name appears on the TV.</li></ol>
+  <label>Room code</label><input id="code" placeholder="ABCD" maxlength="4" style="text-transform:uppercase;letter-spacing:.3em;font-weight:700" value="${esc(params.get('code')||'')}">
+  <label>Your name</label><input id="pname" placeholder="Your name" maxlength="30">
+  <button class="primary" onclick="join()">Join party</button></div>
+ </div><p id="err" class="muted"></p>
+ <p class="foot">TV Party &middot; v2.0 &middot; Made for house parties</p>`;
 }
 function makeCode(){const L='ABCDEFGHJKMNPQRSTUVWXYZ23456789';return Array.from({length:4},()=>L[Math.floor(Math.random()*L.length)]).join('')}
 function startHost(){
@@ -166,34 +207,34 @@ function renderHost(){
  if(s.phase==='lobby'){
   body=`<div class="row"><div><p class="sub">Join with this code</p><div class="code">${s.code}</div><p class="muted">${esc(joinUrl)}</p></div>
   <img id="qr" alt="QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=${encodeURIComponent(joinUrl)}"></div>
-  <h2>👋 Welcome, guests!</h2><div class="players">${s.players.length?s.players.map(p=>`<span class="player">${p.avatar} ${esc(p.name)}</span>`).join(''):'<span class="muted">Waiting for friends to join…</span>'}</div>
+  <h2>Welcome, guests</h2><div class="players">${s.players.length?s.players.map(chip).join(''):'<span class="muted">Waiting for friends to join&hellip;</span>'}</div>
   <div class="card"><div class="big">Choose game</div>
-  ${[['mix','🎉 Party Mix'],['movie','🎬 Telugu Movies'],['picture','🖼️ Picture Guess'],['trivia','🧠 Trivia']].map(([m,l])=>`<button class="${host.mode===m?'sel':'alt'}" onclick="host.mode='${m}';renderHost()">${l}</button>`).join('')}
+  ${[['mix','Party mix'],['movie','Telugu movies'],['picture','Picture guess'],['trivia','Trivia']].map(([m,l])=>`<button class="${host.mode===m?'sel':'alt'}" onclick="host.mode='${m}';renderHost()">${l}</button>`).join('')}
   <div>${[5,8,10].map(n=>`<button class="${host.count===n?'sel':'alt'}" onclick="host.count=${n};renderHost()">${n} questions</button>`).join('')}</div>
-  <button onclick="startGame()" ${s.players.length?'':'disabled'}>▶ Start Game</button></div>`;
+  <button class="primary" onclick="startGame()" ${s.players.length?'':'disabled'}>Start game</button></div>`;
  } else if(s.phase==='finished'){
-  body=`<h2>🏆 Final Leaderboard</h2>${board(s)}<button onclick="lobby()">Play Again</button>`;
+  body=`<h2>Final scores</h2>${board(s)}<button class="primary" onclick="lobby()">Play again</button>`;
  } else {
   const q=s.question;
   body=`<div class="row"><span class="big">Question ${s.q+1} / ${s.total}</span><span class="big" id="timer"></span><span>${s.answered}/${s.players.length} answered</span></div>
-  <div class="clue">${esc(q.clue)}</div><h2 style="text-align:center">${esc(q.prompt)}</h2><div class="grid">${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':''}" disabled>${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>
-  ${s.phase==='question'?'<button onclick="reveal()">Reveal Answer</button>':`<button onclick="nextQ()">${s.q+1>=s.total?'Show Winner 🏆':'Next Question →'}</button>`}
+  <div class="clue">${esc(q.clue)}</div><h2 style="text-align:center">${esc(q.prompt)}</h2><div class="grid">${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':''}" disabled><span class="letter">${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>
+  ${s.phase==='question'?'<button class="primary" onclick="reveal()">Reveal answer</button>':`<button class="primary" onclick="nextQ()">${s.q+1>=s.total?'Show winner':'Next question'}</button>`}
   <div class="card">${board(s)}</div>`;
  }
- app.innerHTML=`<div class="row"><h1 style="font-size:44px">${esc(s.title)}</h1><span class="big">Code: ${s.code}</span></div>${body}`;
+ app.innerHTML=`<div class="row"><h1 style="font-size:clamp(32px,5vw,48px)">${esc(s.title)}</h1><span class="pill">Code ${s.code}</span></div>${body}`;
  tick(s);
 }
-function board(s){return `<table>${s.players.map((p,i)=>`<tr><td>${i===0?'👑':i+1+'.'} ${p.avatar} ${esc(p.name)} ${p.answered?'✅':''}</td><td style="text-align:right"><b>${p.score}</b></td></tr>`).join('')||'<tr><td>No players yet</td></tr>'}</table>`}
+function board(s){return `<table>${s.players.map((p,i)=>`<tr><td>${i+1}. ${esc(p.name)} ${p.answered?'✓':''}</td><td style="text-align:right"><b>${p.score}</b></td></tr>`).join('')||'<tr><td>No players yet</td></tr>'}</table>`}
 function tick(s){
  clearInterval(timerInt);
- const upd=()=>{const el=$('timer');if(!el)return;const left=Math.max(0,20-Math.floor((Date.now()-s.startedAt)/1000));el.textContent='⏱ '+left+'s'};
+ const upd=()=>{const el=$('timer');if(!el)return;const left=Math.max(0,20-Math.floor((Date.now()-s.startedAt)/1000));el.textContent=left+'s'};
  upd();timerInt=setInterval(upd,500);
 }
 function join(){
  const code=$('code').value.trim().toUpperCase(),name=$('pname').value.trim();
  if(code.length!==4||!name){$('err').textContent='Room code + your name ivvandi.';return}
  startMusic();
- role='player';app.innerHTML='<h1>Connecting…</h1><p class="sub">TV ki connect avuthunnaanu…</p>';
+ role='player';app.innerHTML='<p class="eyebrow">One moment</p><h1>Connecting</h1><p class="sub">TV ki connect avuthunnaanu&hellip;</p>';
  peer=new Peer();
  peer.on('open',()=>{
   conn=peer.connect('tvparty-'+code.toLowerCase(),{reliable:true});
@@ -209,15 +250,15 @@ function join(){
 function answer(i){if(myChoice!==null)return;myChoice=i;conn.send({type:'answer',choice:i});renderPlayer()}
 function renderPlayer(){
  const s=state;if(!s)return;let body='';
- if(s.phase==='lobby')body=`<h2>👋 Welcome!</h2><p class="sub">TV meeda mee peru kanipisthundi. Host start chesina ventane game modalu.</p><div class="players">${s.players.map(p=>`<span class="player">${p.avatar} ${esc(p.name)}</span>`).join('')}</div>`;
- else if(s.phase==='finished')body=`<h2>🏆 Game Over</h2><div class="card">${board(s)}</div>`;
+ if(s.phase==='lobby')body=`<h2>Welcome</h2><p class="sub">TV meeda mee peru kanipisthundi. Host start chesina ventane game modalu.</p><div class="players">${s.players.map(chip).join('')}</div>`;
+ else if(s.phase==='finished')body=`<h2>Game over</h2><div class="card">${board(s)}</div>`;
  else{
   const q=s.question;
   body=`<div class="row"><span class="big">${s.q+1}/${s.total}</span><span class="big" id="timer"></span></div><div class="clue">${esc(q.clue)}</div><h2>${esc(q.prompt)}</h2>
-  ${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':(s.phase==='reveal'&&myChoice===i?'wrong':'')}" ${myChoice!==null||s.phase!=='question'?'disabled':''} onclick="answer(${i})">${'ABCD'[i]}. ${esc(o)}${myChoice===i?' ✓':''}</button>`).join('')}
-  ${myChoice!==null&&s.phase==='question'?'<p class="big">Answer locked 🔒</p>':''}${s.phase==='reveal'&&q.song?`<p class="big">🎵 Song play avuthundi…</p>`:''}<div class="card">${board(s)}</div>`;
+  ${q.options.map((o,i)=>`<button class="opt ${q.correct===i?'correct':(s.phase==='reveal'&&myChoice===i?'wrong':'')}" ${myChoice!==null||s.phase!=='question'?'disabled':''} onclick="answer(${i})"><span class="letter">${'ABCD'[i]}</span>${esc(o)}${myChoice===i?' ✓':''}</button>`).join('')}
+  ${myChoice!==null&&s.phase==='question'?'<p class="big">Answer locked in.</p>':''}${s.phase==='reveal'&&q.song?`<p class="big">♪ Song play avuthundi&hellip;</p>`:''}<div class="card">${board(s)}</div>`;
  }
- app.innerHTML=`<h1 style="font-size:40px">${esc(s.title)}</h1>${body}`;tick(s);
+ app.innerHTML=`<h1 style="font-size:clamp(30px,6vw,42px)">${esc(s.title)}</h1>${body}`;tick(s);
  // Direct in-page song player on phones too — no external link.
  if(s.phase==='reveal'&&s.question&&s.question.song)playRevealSong({song:s.question.song},'p'+s.q+'-'+s.question.song.yt);
  else if(s.phase!=='reveal')stopSong(true);
@@ -299,7 +340,7 @@ function toggleMusic(){
   if(musicOn){userMusicOff=true;stopMusic();}
   else{userMusicOff=false;startMusic();}
 }
-function updateMusicBtn(){const b=$('musicBtn');if(b){b.textContent=musicOn?'🔊 Music: On':'🎵 Music: Off';b.setAttribute('aria-pressed',musicOn?'true':'false')}}
+function updateMusicBtn(){const b=$('musicBtn');if(b){b.textContent=musicOn?'🔊 Music: On':'♪ Music: Off';b.setAttribute('aria-pressed',musicOn?'true':'false')}}
 // Browsers block autoplay: start on the FIRST tap/click/key anywhere
 // (Create Party, Join, any button), and re-resume if the context was suspended.
 ['pointerdown','touchend','keydown'].forEach(ev=>
@@ -318,7 +359,7 @@ function playRevealSong(q,key){
   if(key===dismissedSongKey)return;     // user closed this one; don't reopen on re-render
   if(key===currentSongKey&&songPlaying)return; // already playing; re-renders must not restart it
   currentSong=q.song;currentSongKey=key;songPlaying=true;stopMusic();
-  $('songTitle').textContent='🎵 '+q.song.song+' — '+q.song.movie;
+  $('songTitle').textContent='♪ '+q.song.song+' — '+q.song.movie;
   $('songBox').style.display='block';
   playSongNow();                        // autoplay attempt right at reveal
 }
